@@ -63,16 +63,26 @@ COGS = (
 )
 
 
+def _actividad():
+    """Actividad que sale bajo el nombre, según STATUS_TYPE y STATUS_TEXT."""
+    tipos = {t: discord.ActivityType[t] for t in ("playing", "watching", "listening", "competing")}
+    if config.STATUS_TYPE in tipos:
+        return discord.Activity(type=tipos[config.STATUS_TYPE], name=config.STATUS_TEXT)
+    if config.STATUS_TYPE != "custom":
+        log.warning("STATUS_TYPE=%s no existe; uso 'custom'", config.STATUS_TYPE)
+    return discord.CustomActivity(name=config.STATUS_TEXT)
+
+
 class MiBot(commands.Bot):
     def __init__(self):
         super().__init__(
             command_prefix=commands.when_mentioned,
             intents=intents,
             help_command=None,
-            # Bola verde + estado personalizado. Va aquí y no en on_ready para que
+            # Bola verde + actividad. Va aquí y no en on_ready para que
             # se mande al identificarse y no se pierda en las reconexiones.
             status=discord.Status.online,
-            activity=discord.CustomActivity(name=config.STATUS_TEXT),
+            activity=_actividad(),
         )
 
     async def setup_hook(self):

@@ -10,6 +10,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/).
 
 ---
 
+## [2.0.0.f2] - 2026-12-08 · 🔧 fix
+### 🧠 Mejorado
+- 🏆 El estado pasa a **Compitiendo en alejandromz.es**. El tipo se elige con `STATUS_TYPE` (`custom`, `playing`, `watching`, `listening` o `competing`).
+
+---
+
 ## [2.0.0.f1] - 2026-12-08 · 🔧 fix
 ### 🧠 Mejorado
 - 🟢 El bot sale **Online** (antes, ausente y "Transmitiendo") con **https://alejandromz.es/** como estado personalizado. Se cambia con `STATUS_TEXT`; `STATUS_URL` desaparece.

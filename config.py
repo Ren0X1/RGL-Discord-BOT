@@ -171,7 +171,9 @@ TICKET_OPEN_MESSAGE = os.getenv(
 TIMEZONE = os.getenv("TIMEZONE", "Europe/Madrid")
 
 # --- Status del bot (bola verde + este texto) ---
-STATUS_TEXT = os.getenv("STATUS_TEXT", "").strip() or "https://alejandromz.es/"
+STATUS_TEXT = os.getenv("STATUS_TEXT", "").strip() or "alejandromz.es"
+# custom | playing | watching | listening | competing
+STATUS_TYPE = os.getenv("STATUS_TYPE", "").strip().lower() or "competing"
 
 # --- 13) Charla con IA (gratis, p.ej. Groq) en un canal ---
 AI_CHANNEL_ID = _int("AI_CHANNEL_ID")
