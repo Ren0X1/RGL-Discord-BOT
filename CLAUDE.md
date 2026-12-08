@@ -5,7 +5,7 @@ Raspberry Pi Zero 2 W. Servidor privado de colegas ("la man cave"): gamers de
 Counter-Strike y Rust, humor de cachondeo entre amigos.
 
 - **Repo**: https://github.com/Ren0X1/RGL-Discord-BOT (rama `main`)
-- **Versión actual**: 2.0.0.f2
+- **Versión actual**: 2.0.0.f3
 - **Autor**: Ren0X1 (renox) — responder siempre **en español**, directo y sin florituras.
 
 > Este fichero es el manual del proyecto y **entra en los backups automáticos**
@@ -547,6 +547,9 @@ el script y no interesa tenerlas dentro del propio backup.
 24. **Capturar memoria con temperatura alta y mensajes de bots** → `ai_saved.json`
     lleno de "X compartió un enlace" y "subió al nivel 1". Temperatura baja, sin
     bots y prompt que prohíbe lo efímero.
+25. **No tratar `SIGTERM`** → `systemctl restart` mataba el bot sin `close()` y
+    Discord seguía enseñando el estado de la sesión muerta. `main()` lo convierte
+    en `SIGINT`; al parar tiene que salir *"Bot desconectado de Discord"* en el log.
 
 ---
 

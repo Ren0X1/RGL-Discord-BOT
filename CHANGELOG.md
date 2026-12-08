@@ -10,6 +10,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/).
 
 ---
 
+## [2.0.0.f3] - 2026-12-08 · 🔧 fix
+### 🐛 Arreglado
+- 👻 **El estado viejo se quedaba pegado tras reiniciar el bot**: systemd lo para con `SIGTERM`, que no se trataba, y el proceso moría sin cerrar la sesión con Discord. Ahora se desconecta limpiamente.
+
+---
+
 ## [2.0.0.f2] - 2026-12-08 · 🔧 fix
 ### 🧠 Mejorado
 - 🏆 El estado pasa a **Compitiendo en alejandromz.es**. El tipo se elige con `STATUS_TYPE` (`custom`, `playing`, `watching`, `listening` o `competing`).

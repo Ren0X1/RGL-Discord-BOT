@@ -11,6 +11,7 @@ proceso (``cogs/httputil.py``) y nada de bucles que despierten sin motivo.
 
 import asyncio
 import logging
+import signal
 
 import discord
 from discord.ext import commands
@@ -113,6 +114,7 @@ class MiBot(commands.Bot):
         # después la sesión HTTP compartida, para no dejar conexiones colgando.
         await super().close()
         await httputil.cerrar()
+        log.info("Bot desconectado de Discord")
 
     async def on_command_error(self, ctx, error):
         # Al mencionar al bot ("@bot lo que sea"), discord.py intenta interpretar
@@ -131,6 +133,10 @@ def main():
     if not config.TOKEN:
         raise SystemExit("Falta DISCORD_TOKEN en el archivo .env")
     bot = MiBot()
+    # systemd para el servicio con SIGTERM, que discord.py no trata: el proceso
+    # moría en seco, sin close(), y Discord seguía un rato enseñando el estado de
+    # la sesión vieja. Se convierte en un Ctrl+C, que sí cierra todo en orden.
+    signal.signal(signal.SIGTERM, lambda *_: signal.raise_signal(signal.SIGINT))
     # log_handler=None: el logging ya está configurado arriba y así no se duplica
     bot.run(config.TOKEN, log_handler=None)
 
