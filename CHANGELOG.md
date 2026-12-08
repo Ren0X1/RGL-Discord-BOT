@@ -10,6 +10,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/).
 
 ---
 
+## [2.0.0.f1] - 2026-12-08 · 🔧 fix
+### 🧠 Mejorado
+- 🟢 El bot sale **Online** (antes, ausente y "Transmitiendo") con **https://alejandromz.es/** como estado personalizado. Se cambia con `STATUS_TEXT`; `STATUS_URL` desaparece.
+
+---
+
 ## [2.0.0.f0] - 2026-11-26 · 💥 major
 ### 💥 Cambia
 - 🖥️ **Adiós al panel web propio del bot.** Todo lo que hacía (estado, logs, editor del `.env`, memoria e interruptor de la IA, reiniciar / actualizar) se ha pasado a **[ZeroDesk](https://github.com/Ren0X1/ZeroDesk)**, el panel que ya corría en la Pi para el PC. Un panel, un servicio y menos RAM. Se van `panel/`, `panel.service` y las variables `PANEL_*`.

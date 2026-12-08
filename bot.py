@@ -69,6 +69,10 @@ class MiBot(commands.Bot):
             command_prefix=commands.when_mentioned,
             intents=intents,
             help_command=None,
+            # Bola verde + estado personalizado. Va aquí y no en on_ready para que
+            # se mande al identificarse y no se pierda en las reconexiones.
+            status=discord.Status.online,
+            activity=discord.CustomActivity(name=config.STATUS_TEXT),
         )
 
     async def setup_hook(self):
@@ -111,9 +115,6 @@ class MiBot(commands.Bot):
     async def on_ready(self):
         log.info("Conectado como %s (ID %s)", self.user, self.user.id)
         log.info("En %d servidor(es)", len(self.guilds))
-        # Bola amarilla (idle) + actividad "Transmitiendo" con el enlace
-        activity = discord.Streaming(name=config.STATUS_TEXT, url=config.STATUS_URL)
-        await self.change_presence(status=discord.Status.idle, activity=activity)
 
 
 def main():

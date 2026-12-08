@@ -170,9 +170,8 @@ TICKET_OPEN_MESSAGE = os.getenv(
 # --- General ---
 TIMEZONE = os.getenv("TIMEZONE", "Europe/Madrid")
 
-# --- Status del bot (bola amarilla + enlace) ---
-STATUS_TEXT = os.getenv("STATUS_TEXT", "loscolegones.com")
-STATUS_URL = os.getenv("STATUS_URL", "https://loscolegones.com")
+# --- Status del bot (bola verde + este texto) ---
+STATUS_TEXT = os.getenv("STATUS_TEXT", "").strip() or "https://alejandromz.es/"
 
 # --- 13) Charla con IA (gratis, p.ej. Groq) en un canal ---
 AI_CHANNEL_ID = _int("AI_CHANNEL_ID")
