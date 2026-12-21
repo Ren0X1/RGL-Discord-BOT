@@ -1,5 +1,5 @@
 """
-Ayudas compartidas de Steam — las usan /cs (csstats) y /rust.
+Ayudas compartidas de Steam — las usan /cs (csstats), /rust y /smite.
 
 Qué hace:
   - Resolver cualquier forma de perfil de Steam a SteamID64.
@@ -8,7 +8,7 @@ Qué hace:
 
 Los perfiles vinculados viven en `data/steam_links.json`, **uno por juego**:
 hay quien tiene una cuenta de Steam para CS y otra para Rust. El formato es
-`{"<id de discord>": {"cs": "7656...", "rust": "7656..."}}`.
+`{"<id de discord>": {"cs": "7656...", "rust": "7656...", "smite": "7656..."}}`.
 
 La primera vinculación de alguien rellena los dos juegos (lo normal es tener
 una sola cuenta); a partir de ahí cada `/cs_vincular` o `/rust_vincular` toca
@@ -69,7 +69,11 @@ def barra(valor, maximo=100, celdas=10):
 
 
 # ---------------------------------------------------- perfiles vinculados
-JUEGOS = ("cs", "rust")
+JUEGOS = ("cs", "rust", "smite")
+_NOMBRES = {"cs": "Counter-Strike", "rust": "Rust", "smite": "SMITE 2"}
+# Al vincular uno de estos, el otro se rellena si está vacío. SMITE va aparte:
+# se vincula siempre a propósito.
+_SE_RELLENAN = ("cs", "rust")
 
 
 def _normalizar(d):
@@ -85,7 +89,7 @@ def _normalizar(d):
             if juegos:
                 salida[str(uid)] = juegos
         elif v:
-            salida[str(uid)] = {j: str(v) for j in JUEGOS}
+            salida[str(uid)] = {j: str(v) for j in _SE_RELLENAN}
     return salida
 
 
@@ -133,7 +137,7 @@ def vincular(uid, steam64, juego):
     d = links()
     actual = d.setdefault(str(uid), {})
     tocados = [juego]
-    for otro in JUEGOS:
+    for otro in _SE_RELLENAN if juego in _SE_RELLENAN else ():
         if otro != juego and not actual.get(otro):
             tocados.append(otro)
     for j in tocados:
@@ -152,6 +156,15 @@ def desvincular(uid, juego):
         d.pop(str(uid), None)
     guardar_links(d)
     return True
+
+
+def id_de_mencion(texto):
+    """'<@123>' o un ID de Discord suelto -> 123. None si es otra cosa."""
+    texto = (texto or "").strip()
+    m = _MENCION_RE.match(texto)
+    if m:
+        return int(m.group(1))
+    return int(texto) if texto.isdigit() and 17 <= len(texto) <= 20 else None
 
 
 def discord_de(steam64):
@@ -215,7 +228,7 @@ async def resolver_objetivo(session, guild, texto, juego):
         nombre = miembro.display_name if miembro else f"<@{uid}>"
         if not sid:
             return None, nombre, (f"**{nombre}** no tiene cuenta vinculada para "
-                                  f"{'Counter-Strike' if juego == 'cs' else 'Rust'}. "
+                                  f"{_NOMBRES[juego]}. "
                                   f"Que use `/{juego}_vincular` con la URL de su Steam.")
         return sid, nombre, None
     sid, err = await resolver_steam64(session, texto)

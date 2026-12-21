@@ -566,6 +566,23 @@ class AIChat(commands.Cog):
                 texto = m.group(2).strip()
         return texto or None
 
+    async def comentar(self, encargo, datos):
+        """Una frase con la voz del bot sobre unos datos, para otros cogs.
+
+        None si la IA está apagada o falla: quien llama publica sin comentario.
+        """
+        if not config.AI_API_KEY or not self._activo():
+            return None
+        try:
+            data = await self._api([{"role": "system", "content": config.AI_SYSTEM_PROMPT + "\n\n" + encargo},
+                                    {"role": "user", "content": datos}])
+            texto = (data["choices"][0]["message"].get("content") or "").strip() if data else ""
+        except Exception as exc:
+            log.warning("La IA no ha podido comentar: %s", exc or type(exc).__name__)
+            return None
+        texto = re.sub(r"<\|[a-z_]+\|>|[*_`]", "", texto)
+        return re.sub(r"\s+", " ", texto).strip().strip('"')[:400] or None
+
     # ---------- capturar (aditivo, mapeo por número) ----------
     async def _capturar(self, gid, historial, participantes):
         lineas = []

@@ -261,6 +261,12 @@ STEAM_NEWS_MAX = max(1, _int("STEAM_NEWS_MAX", 3))         # noticias por juego 
 STEAM_NEWS_KEEPALIVE = _bool("STEAM_NEWS_KEEPALIVE", True)
 STEAM_NEWS_KEEPALIVE_HOUR = min(23, max(0, _int("STEAM_NEWS_KEEPALIVE_HOUR", 11)))
 
+# Dos cosas que publican en esos mismos hilos (Counter y Rust):
+CRONISTA_ENABLED = _bool("CRONISTA_ENABLED", True)               # cuenta las partidas de CS de los vinculados
+CRONISTA_INTERVAL = max(5, _int("CRONISTA_INTERVAL", 10))        # minutos entre consultas a Leetify
+CRONISTA_PULLA = _bool("CRONISTA_PULLA", True)                   # que la IA comente cada partida
+RUST_WIPE_AVISO_MIN = max(0, _int("RUST_WIPE_AVISO_MIN", 60))    # aviso previo al wipe (0 = no avisar)
+
 # Panel de roles por botón que se mantiene solo: al añadir un juego con
 # /noticias_juego se le crea su rol y se mete en el panel, que se republica.
 # Vacío = apagado (y todo esto es por servidor, no hay ningun ID en el codigo).

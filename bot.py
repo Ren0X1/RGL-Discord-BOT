@@ -61,6 +61,10 @@ COGS = (
     "cogs.reactionroles",
     "cogs.backup",
     "cogs.steamnews",
+    "cogs.cronista",
+    "cogs.rustwipes",
+    "cogs.smite",
+    "cogs.lol",
 )
 
 

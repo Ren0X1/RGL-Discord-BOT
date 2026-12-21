@@ -10,6 +10,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/).
 
 ---
 
+## [3.0.0.f0] - 2026-12-21 · 💥 major
+### ✨ Añadido
+- 📣 **Cronista de CS**: cuando alguien vinculado acaba una partida, sale en el hilo de Counter con el marcador, cómo le fue a cada uno y una **pulla de la IA** hecha con los datos reales. Si iban varios juntos, una sola tarjeta. `/cronista` lo fuerza a mano.
+- 🗺️ **Wipes de Rust por servidor**: el staff vincula un servidor con `/rust_servidor` y el bot avisa en el hilo de Rust un rato antes del wipe, con **cuenta atrás**, y cuando cambia el mapa publica **la imagen del mapa nuevo**, su semilla y lo que falta para el siguiente. `/wipes` enseña cómo va cada servidor.
+- ⚡ **`/smite`**: horas, victorias por rol, objetivos y logros de SMITE 2, con `/smite_vincular`. SMITE 2 no publica KDA ni rango, así que sale lo que da Steam.
+- 🏆 **`/lol`**: rango de SoloQ y Flex, campeones más jugados y últimas 10 partidas, con `/lol_vincular Nombre#TAG` (EUW por defecto).
+
+---
+
 ## [2.0.0.f3] - 2026-12-08 · 🔧 fix
 ### 🐛 Arreglado
 - 👻 **El estado viejo se quedaba pegado tras reiniciar el bot**: systemd lo para con `SIGTERM`, que no se trataba, y el proceso moría sin cerrar la sesión con Discord. Ahora se desconecta limpiamente.

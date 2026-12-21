@@ -445,6 +445,22 @@ class SteamNews(commands.Cog):
         self._estado.setdefault(clave, {})["hilo"] = hilo.id
         return hilo
 
+    async def hilo_de(self, appid):
+        """(hilo, juego) de ese App ID, para que otros cogs publiquen en él.
+
+        Lo usan `cronista` (Counter) y `rustwipes` (Rust). (None, None) si las
+        noticias están apagadas o no se vigila ese juego.
+        """
+        juego = self._juego(appid)
+        canal = (self.bot.get_channel(config.STEAM_NEWS_CHANNEL_ID)
+                 if config.STEAM_NEWS_ENABLED and config.STEAM_NEWS_CHANNEL_ID else None)
+        if juego is None or canal is None:
+            return None, None
+        async with self._lock:           # que no se creen dos hilos a la vez
+            hilo = await self._hilo(canal, juego)
+            self._guardar()
+        return hilo, juego
+
     # ------------------------------------------------------------- embed
     def _embed(self, noticia, juego):
         """El embed de una noticia y, si hace falta, el adjunto que lo ensancha."""

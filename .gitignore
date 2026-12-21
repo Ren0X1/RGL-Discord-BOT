@@ -72,6 +72,9 @@ data/cs_links.json
 data/steam_links.json
 data/steam_news.json
 data/steam_juegos.json
+data/rust_servidores.json
+data/cs_cronista.json
+data/lol_links.json
 
 # Credenciales de Google Drive (cuenta de servicio)
 data/gdrive.json

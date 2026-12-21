@@ -5,7 +5,7 @@ Raspberry Pi Zero 2 W. Servidor privado de colegas ("la man cave"): gamers de
 Counter-Strike y Rust, humor de cachondeo entre amigos.
 
 - **Repo**: https://github.com/Ren0X1/RGL-Discord-BOT (rama `main`)
-- **Versión actual**: 2.0.0.f3
+- **Versión actual**: 3.0.0.f0
 - **Autor**: Ren0X1 (renox) — responder siempre **en español**, directo y sin florituras.
 
 > Este fichero es el manual del proyecto y **entra en los backups automáticos**
@@ -137,7 +137,7 @@ discord-bot/
 ├── startup.sh            # actualiza la Pi y arranca el bot (lo llama bot-startup.service)
 ├── update.sh             # actualización manual (no lo llama nadie automáticamente)
 ├── .github/workflows/release.yml
-├── cogs/                 # 27 cogs + ayudas (steamutil, httputil, util)
+├── cogs/                 # 31 cogs + ayudas (steamutil, httputil, util, rustquery)
 ├── scripts/autorizar_gdrive.py
 ├── data/                 # TODO el estado (gitignored)
 ```
@@ -156,7 +156,7 @@ segundo no existe, esas funciones simplemente quedan apagadas. Las plantillas so
 ### `data/` — estado persistente (nada de esto va a git)
 `ai_context.json`, `ai_saved.json`, `ai_state.json`, `steam_links.json`,
 `steam_news.json`, `steam_juegos.json`, `levels.db`, `polls.db`, `reminders.db`, `tickets.db`,
-`reaction_roles.json`, `github_state.json`,
+`reaction_roles.json`, `github_state.json`, `rust_servidores.json`, `cs_cronista.json`, `lol_links.json`,
 `gdrive_token.json`, `gdrive_client.json`
 
 ---
@@ -170,21 +170,25 @@ segundo no existe, esas funciones simplemente quedan apagadas. Las plantillas so
 | `autoreact` | Reacciones con caritas aleatorias a los mensajes de un rol. |
 | `backup` | Backups a Google Drive (OAuth). `/backup`, `/backups`. Ver sección propia. |
 | `botinfo` | `/bot` (versión, uptime, latencia, host) + resumen del sistema al arrancar. |
+| `cronista` | Cuenta en el hilo de Counter las partidas de CS de los vinculados, con pulla de la IA. `/cronista`. Ver sección propia. |
 | `csstats` | `/cs`, `/cs_vincular`, `/cs_desvincular`, `/cs_comparar` (API de Leetify). |
 | `events` | `/evento` con imagen y avisos con antelación. |
 | `github` | Vigila **usuarios** de GitHub: releases, despliegues y repos nuevos. Ver sección propia. |
 | `health` | Vigila temperatura/RAM/disco y avisa por DM al owner. |
 | `levels` | XP por participar, `/rank`, `/leaderboard`, `/xp_dar`, `/xp_reset`. |
 | `logs` | Registro de auditoría estilo MEE6. |
+| `lol` | `/lol`, `/lol_vincular`, `/lol_desvincular` (OP.GG). Ver sección propia. |
 | `moderation` | `/clear`. |
 | `owner_notify` | DM al owner cuando arranca el bot. |
 | `polls` | `/encuesta` con botones persistentes. |
 | `reactionroles` | Paneles de roles por botón, configurables por comando. |
 | `reminders` | `/recordatorio`, `/recordatorios`, `/cancelar_recordatorio`. |
 | `rust` | `/rust`, `/rust_vincular`, `/rust_desvincular`, `/rust_comparar` (Steam Web API). |
+| `rustwipes` | Wipes por servidor en el hilo de Rust: aviso previo y mapa nuevo. `/wipes`, `/rust_servidor`, `/rust_servidor_borrar`. Ver sección propia. |
 | `scrim` | `/scrim` reparte equipos, `/equipos` los anuncia. |
 | `serverinfo` | `/serverinfo`, `/userinfo`. |
 | `serverstats` | Canales de voz como contadores de miembros. |
+| `smite` | `/smite`, `/smite_vincular`, `/smite_desvincular` (Steam). Ver sección propia. |
 | `stats` | `/stats` (telemetría de la Pi). Exporta `temperatura()`, `ram_uso()`, `cpu_percent()`, `formato_uptime()` — **reutilizadas por `health` y `botinfo`**. |
 | `steamnews` | Noticias oficiales de Steam en hilos, por juego, con keep-alive diario. Ver sección propia. |
 | `streams` | Avisos de directos de Twitch. |
@@ -193,8 +197,9 @@ segundo no existe, esas funciones simplemente quedan apagadas. Las plantillas so
 | `tickets` | Tickets estilo Ticket Tool. |
 | `welcome` | Bienvenidas/despedidas + autorol. |
 
-Tres ficheros de `cogs/` **no son cogs** (no van en la tupla `COGS`):
-- `steamutil.py`: las ayudas de Steam que comparten `csstats` y `rust`.
+Cuatro ficheros de `cogs/` **no son cogs** (no van en la tupla `COGS`):
+- `steamutil.py`: las ayudas de Steam que comparten `csstats`, `rust` y `smite`.
+- `rustquery.py`: pregunta a un servidor de Rust por UDP (protocolo A2S).
 - `httputil.py`: **la sesión HTTP única del bot**. Nada de `aiohttp.ClientSession()`
   nuevas: `async with httputil.sesion(20) as session:` (20 s por petición). La
   cierra `bot.close()`.
@@ -215,6 +220,8 @@ Hay quien usa una cuenta para CS y otra para Rust, así que **no** se comparten.
 - Los formatos antiguos (un SteamID suelto por usuario, y el aún más viejo
   `data/cs_links.json`) se migran solos copiando el ID a los dos juegos, para
   no desvincular a nadie al actualizar.
+- **SMITE 2 va aparte** (clave `smite`): se vincula siempre a propósito y no se rellena
+  al vincular los otros dos. LoL no es de Steam: vive en `data/lol_links.json`.
 - `su.link_de(uid, juego)`, `su.vincular(uid, steam64, juego)`,
   `su.desvincular(uid, juego)`, `su.resolver_objetivo(session, guild, texto, juego)`.
 
@@ -321,6 +328,46 @@ Se fusionan por appid y **manda el del comando** (es lo último que se tocó). E
 cog arranca aunque no haya ningún juego, para poder añadirlos en caliente sin
 reiniciar. Cambiar el nombre o el emoji con `/noticias_juego` **renombra el hilo**
 en la vuelta siguiente. Al vivir en `data/`, la lista entra en los backups.
+
+---
+
+## `cronista` y `rustwipes` — lo que cae en los hilos de juegos
+
+Los dos publican en el hilo de su juego de `steamnews`, que piden con
+`SteamNews.hilo_de(appid)` → `(hilo, juego)`. Sin ese juego en las noticias, se callan
+(y lo dejan en el log).
+
+### `cronista` — partidas de CS
+- Cada `CRONISTA_INTERVAL` min mira en Leetify las partidas de quien tenga `/cs_vincular`
+  y pide la partida entera (`/v2/matches/{id}`, trae a los 10): **una tarjeta por partida**
+  con todos los nuestros. No pinga.
+- La primera vez que ve a alguien apunta sus partidas **sin publicarlas**. Nada de más de
+  48 h, y como mucho 4 por vuelta. Lo que falla al publicar se reintenta.
+- La pulla sale de `AIChat.comentar(encargo, datos)`, reutilizable desde otros cogs. Si la
+  IA está apagada, la partida sale igual sin pulla.
+
+### `rustwipes` — wipes por servidor
+- El **propio servidor** lo dice todo por UDP (A2S): la etiqueta `born<epoch>` es cuándo se
+  generó el mapa, y en las reglas van semilla, tamaño y `map_image_url` (la imagen del mapa,
+  en files.facepunch.com). BattleMetrics **no**: su API pide suscripción.
+- Lo que no publica es **cuándo toca el siguiente**: se le da al vincularlo (`dias`, `hora`
+  en hora española, `semanas`). El forzado de Facepunch (primer jueves de mes, 19:00 de
+  Londres) se tiene siempre en cuenta.
+- Los servidores generan el mapa unos minutos **antes** de la hora anunciada: por eso el
+  siguiente se busca a partir de `born` + 6 h.
+- La imagen tarda en subir: se espera hasta 15 min y, si no llega, sale sin ella.
+- Warbandits EU 3X Max5 (`eu3xm5.warbandits.gg`): lunes y viernes a las 15:00.
+
+---
+
+## `smite` y `lol`
+
+- **SMITE 2 no tiene API pública de estadísticas.** tracker.gg pide clave y SmiteSource
+  prohíbe usar la suya en su `robots.txt`. `/smite` enseña lo que da Steam: horas y logros
+  (victorias por rol en escalones 1/5/10). KDA y rango, imposible de momento.
+- **LoL** sale del MCP público de OP.GG, sin clave (la gratuita de Riot caduca cada 24 h). No
+  contesta JSON, sino `Clase(valor,…)`: lo traduce `leer_opgg()` con `ast`, sin ejecutar nada.
+  Los campos pedidos tienen que existir en su esquema (`tools/list`).
 
 ---
 
@@ -550,6 +597,9 @@ el script y no interesa tenerlas dentro del propio backup.
 25. **No tratar `SIGTERM`** → `systemctl restart` mataba el bot sin `close()` y
     Discord seguía enseñando el estado de la sesión muerta. `main()` lo convierte
     en `SIGINT`; al parar tiene que salir *"Bot desconectado de Discord"* en el log.
+26. **Fiarse de que una API de terceros siga abierta** → la de BattleMetrics ahora es de
+    pago. Mejor la fuente original (el servidor de Rust, Steam), y probarla desde la Pi
+    antes de escribir el cog.
 
 ---
 

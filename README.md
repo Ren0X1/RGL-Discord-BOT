@@ -57,7 +57,12 @@ Every feature lives in its own *cog* inside `cogs/`:
 - 💾 **Backups** (`backup`) — zips `data/`, every `.env*`, the project manual and the systemd units and uploads them to **Google Drive** on a schedule, keeping the last N. `/backup`, `/backups`.
 - 🧠 **AI chat** (`ai_chat`) — in a dedicated channel the bot reads ~1 in 4 messages (configurable) and replies **following the thread**, talking **like one more of the group** instead of an assistant. Uses a **free** OpenAI-compatible API (Groq by default). It knows that when people say *the BOT* they mean her, reads the README to answer questions about commands, and splits long replies into several messages. Two-layer memory: **manual context** (`ai_context.json`, via `/ia_contexto`, `/ia_contexto_server`, `/ia_contextos`) and a **memory it builds and consolidates on its own** (`ai_saved.json`): it saves relevant facts, nicknames and catchphrases, merges duplicates and compacts on every write. It can also post a **daily summary** of the previous day's chat, and everything is editable from ZeroDesk.
 
-> 🔗 Steam accounts are linked **per game**: `/cs_vincular` and `/rust_vincular` keep their own account, because plenty of people play CS on one and Rust on another.
+- 📣 **CS chronicler** (`cronista`) — when someone with a linked account finishes a match, it is posted in the Counter-Strike news thread: score, everyone's line and a jab written by the AI from the real numbers. One card per match, however many of the group were in it. Data from **Leetify**.
+- 🗺️ **Rust wipes** (`rustwipes`) — staff link the servers the group plays on; the bot announces each wipe beforehand with a live countdown and, when the map changes, posts **the new map image**, its seed and size, and the countdown to the next one. It asks the game server itself (A2S), no third-party API.
+- ⚡ **SMITE 2 stats** (`smite`) — `/smite [@user|url]`: hours played, wins per role, objectives and achievements. SMITE 2 has no public stats API, so this is what Steam publishes.
+- 🏆 **League of Legends stats** (`lol`) — `/lol [@user|Name#TAG]`: SoloQ and Flex rank, most played champions and the last 10 games. Data from **OP.GG**, no key needed.
+
+> 🔗 Steam accounts are linked **per game**: `/cs_vincular`, `/smite_vincular` and `/rust_vincular` keep their own account, because plenty of people play CS on one and Rust on another.
 
 ### ⌨️ Slash commands
 
@@ -72,6 +77,11 @@ Every feature lives in its own *cog* inside `cogs/`:
 | `/rank` · `/leaderboard` | Your level and the server top 10 |
 | `/cs` · `/cs_comparar` · `/cs_vincular` · `/cs_desvincular` | Counter-Strike 2 stats |
 | `/rust` · `/rust_comparar` · `/rust_vincular` · `/rust_desvincular` | Rust stats |
+| `/smite` · `/smite_vincular` · `/smite_desvincular` | SMITE 2 stats |
+| `/lol` · `/lol_vincular` · `/lol_desvincular` | League of Legends stats |
+| `/wipes` | Countdown to the next wipe of our Rust servers |
+| `/rust_servidor` · `/rust_servidor_borrar` | Link a Rust server to follow its wipes *(staff)* |
+| `/cronista` | Looks for new CS matches right now *(staff)* |
 | `/clear` | Bulk-deletes the last N messages *(staff)* |
 | `/ticket_panel` | Publishes the ticket panel *(staff)* |
 | `/roles_crear` · `/roles_add` · `/roles_publicar` | Button role panels *(staff)* |
@@ -129,7 +139,7 @@ discord-bot/
 ├── .env.avisos.example   # template for what the bot watches
 ├── startup.sh            # on boot: updates the Pi, syncs with GitHub, restarts the bot
 ├── update.sh             # manual full update
-├── cogs/                 # one module per feature (27 of them) + shared helpers
+├── cogs/                 # one module per feature (31 of them) + shared helpers
 ├── scripts/              # helpers (Google Drive authorisation)
 └── data/                 # all persistent state (git-ignored)
 ```
