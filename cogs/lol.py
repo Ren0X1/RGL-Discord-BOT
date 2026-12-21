@@ -284,7 +284,9 @@ class LoL(commands.Cog):
             e.add_field(name=f"📜 Últimas {len(lineas)} · {ganadas}V {jugadas - ganadas}D",
                         value="\n".join(lineas)[:1024], inline=False)
         elif partidas is not None:
-            e.add_field(name="📜 Últimas partidas", value="OP.GG no tiene ninguna reciente.", inline=False)
+            e.add_field(name="📜 Últimas partidas", inline=False,
+                        value="OP.GG no tiene ninguna. Si has jugado hace poco, abre el perfil "
+                              "(arriba, en el nombre) y dale a **Actualizar**.")
         if s.get("updated_at"):
             e.timestamp = datetime.datetime.fromisoformat(s["updated_at"])
         e.set_footer(text="Datos de OP.GG · actualizado")

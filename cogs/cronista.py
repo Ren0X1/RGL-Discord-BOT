@@ -264,12 +264,13 @@ class Cronista(commands.Cog):
                 f"{propias}-{rivales}; {p.get('total_kills')} bajas, {p.get('total_deaths')} muertes, "
                 f"{p.get('total_assists')} asistencias, {p.get('dpr') or 0:.0f} de daño por ronda, "
                 f"puesto {equipo.index(p) + 1} de {len(equipo)} en su equipo, "
-                f"{p.get('flashbang_hit_friend') or 0} compañeros cegados con sus flashes, "
+                f"con sus flashes cegó a {p.get('flashbang_hit_foe') or 0} enemigos y a "
+                f"{p.get('flashbang_hit_friend') or 0} compañeros, "
                 f"{p.get('multi5k') or 0} aces")
         return await ia.comentar(
             "Acaba de terminar esta partida de Counter-Strike de gente del grupo. Suelta UNA frase "
             "(dos como mucho, menos de 200 caracteres) comentándola: vacila al que haya ido mal y "
-            "reconoce al que se haya salido. Usa solo estos datos, no te inventes jugadas ni cifras, "
+            "reconoce al que se haya salido. Usa solo estos datos: no te inventes jugadas, cifras ni comparaciones que no cuadren, "
             "y no recites la tabla, que ya sale debajo.", "\n".join(datos))
 
     # ----------------------------------------------------------- comando
